@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "avell-unofficial-control-center"
+version = "2.0.0"
+description = "Driver, CLI, and Linux GTK4/System Tray UI to control RGB keyboard LEDs of ITE 8291 (Avell / Tongfang laptops)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [
+    { name = "Rodrigo Gomes da Cunha", email = "rodgomesc@gmail.com" }
+]
+dependencies = [
+    "pyusb>=1.2.1",
+]
+
+[project.urls]
+"Bug Reports" = "https://github.com/rodgomesc/avell-unofficial-control-center/issues"
+Source = "https://github.com/rodgomesc/avell-unofficial-control-center"
+
+[project.scripts]
+aucc = "aucc.main:main"
+aucc-gui = "aucc.ui.app:main"
+
+[tool.setuptools.packages.find]
+include = ["aucc*"]

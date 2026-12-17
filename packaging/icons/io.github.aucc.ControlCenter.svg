@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="rgb-bar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff3b5c"/>
+      <stop offset="33%" stop-color="#ffbe0b"/>
+      <stop offset="66%" stop-color="#00e5a0"/>
+      <stop offset="100%" stop-color="#3a86ff"/>
+    </linearGradient>
+    <linearGradient id="body-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#333945"/>
+      <stop offset="100%" stop-color="#1e222a"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="12" width="56" height="40" rx="8" fill="url(#body-grad)" stroke="#4c566a" stroke-width="2"/>
+  <!-- Top row keys -->
+  <rect x="10" y="18" width="6" height="5" rx="1.5" fill="#d8dee9" opacity="0.9"/>
+  <rect x="18" y="18" width="6" height="5" rx="1.5" fill="#d8dee9" opacity="0.9"/>
+  <rect x="26" y="18" width="6" height="5" rx="1.5" fill="#d8dee9" opacity="0.9"/>
+  <rect x="34" y="18" width="6" height="5" rx="1.5" fill="#d8dee9" opacity="0.9"/>
+  <rect x="42" y="18" width="12" height="5" rx="1.5" fill="#d8dee9" opacity="0.9"/>
+  <!-- Middle row keys -->
+  <rect x="10" y="26" width="8" height="5" rx="1.5" fill="#d8dee9" opacity="0.85"/>
+  <rect x="20" y="26" width="6" height="5" rx="1.5" fill="#d8dee9" opacity="0.85"/>
+  <rect x="28" y="26" width="6" height="5" rx="1.5" fill="#d8dee9" opacity="0.85"/>
+  <rect x="36" y="26" width="6" height="5" rx="1.5" fill="#d8dee9" opacity="0.85"/>
+  <rect x="44" y="26" width="10" height="5" rx="1.5" fill="#d8dee9" opacity="0.85"/>
+  <!-- Bottom row / spacebar -->
+  <rect x="10" y="34" width="8" height="5" rx="1.5" fill="#d8dee9" opacity="0.85"/>
+  <rect x="20" y="34" width="24" height="5" rx="1.5" fill="#d8dee9" opacity="0.9"/>
+  <rect x="46" y="34" width="8" height="5" rx="1.5" fill="#d8dee9" opacity="0.85"/>
+  <!-- RGB LED strip -->
+  <rect x="10" y="43" width="44" height="4.5" rx="2.25" fill="url(#rgb-bar)"/>
+</svg>

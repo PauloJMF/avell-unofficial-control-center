@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Avell RGB Control
+GenericName=Controle RGB do Teclado
+Comment=Controla cores, efeitos, brilho e perfis do teclado RGB ITE 8291
+Exec=aucc-gui
+Icon=io.github.aucc.ControlCenter
+Terminal=false
+Categories=Utility;HardwareSettings;Settings;
+Keywords=keyboard;rgb;led;backlight;avell;ite8291;teclado;luz;
+StartupNotify=true
+StartupWMClass=io.github.aucc.ControlCenter

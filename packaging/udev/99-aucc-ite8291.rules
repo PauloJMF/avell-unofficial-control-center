@@ -1,0 +1,2 @@
+# Integrated Technology Express ITE Device(8291) RGB Keyboard Controller
+SUBSYSTEMS=="usb|hidraw", ATTRS{idVendor}=="048d", ATTRS{idProduct}=="ce00", TAG+="uaccess"

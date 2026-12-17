@@ -1,150 +1,114 @@
-# avell-unofficial-control-center
+# avell-unofficial-control-center (AUCC)
 
-[![Gitter](https://badges.gitter.im/Unofficial-CC/Lobby.svg)](https://gitter.im/Unofficial-CC/Lobby?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge)
+Driver em espaço de usuário, CLI e interface gráfica Linux (GTK4/Libadwaita + ícone na bandeja do sistema) para controlar o teclado RGB **Integrated Technology Express ITE Device(8291) Rev 0.03 (`048d:ce00`)** presente em notebooks Avell / Tongfang e barebones compatíveis.
 
-This is a driver to control RGB keyboard in Linux Systems based on Avell Control Center.
+## Recursos
 
-This project is at an early stage.
-The aim is to implement a Linux userspace driver and control tool for RGB LED keyboard backlight controller **Integrated Technology Express ITE Device(8291) Rev 0.03**.
-This RGB keyboard controller is used in many gaming laptops around the world.
-For a list of reseller-branded devices, see below.
+- **Zero `sudo` no uso diário**: remoção completa de `elevate`/`sudo`; utiliza acesso direto via `udev` (`TAG+="uaccess"`).
+- **Interface gráfica moderna (GTK4 + Libadwaita)** e **ícone na bandeja do sistema (System Tray / StatusNotifierItem)**:
+  - Compatível com KDE Plasma 6 (Wayland/X11), GNOME (com extensão AppIndicator), XFCE, Waybar etc.
+  - **Clique esquerdo**: abre/oculta a janela de controle completo.
+  - **Clique direito**: menu rápido (ligar/desligar, brilho 1–4, cores rápidas, efeitos rápidos e perfis salvos).
+  - **Scroll no ícone**: ajusta o brilho (1–4) diretamente pela barra de tarefas.
+- **Cores RGB personalizadas (`#RRGGBB`)** via seletor de cor e CLI, além das 20 cores nomeadas.
+- **Modos suportados**: Cor Única, Alternada Horizontal (`-H`), Alternada Vertical (`-V`), 12 Efeitos pré-definidos (com cor e velocidade) e Desligar.
+- **Perfis salvos** para alternar configurações com 1 clique ou via CLI (`--profile`).
+- **Persistência tripla**:
+  1. Flag de gravação no controlador (`save_changes=0x01`).
+  2. Estado persistido em `~/.config/aucc/config.json` e restaurado no login via `systemd --user` (`aucc-restore.service`).
+  3. Restauração automática ao acordar da suspensão/hibernação via `org.freedesktop.login1` (`PrepareForSleep`).
+- **Compatível com distros imutáveis** (Bazzite, Fedora Kinoite / Silverblue) e tradicionais (Fedora, Ubuntu, Arch etc.).
 
-## Compatibility
+## Compatibilidade
 
-> ### **Note:**
->
-> if you have **ITE Device(8291) Rev 0.02**
-> see [Project StarBeat](https://github.com/kirainmoe/project-starbeat)
-
-### Find out about your laptop's keyboard model
+Para verificar se o seu notebook possui o controlador suportado:
 
 ```bash
-sudo hwinfo --short
+lsusb | grep -i 048d:ce00
 ```
 
-It should show the ITE Device(8291) in the `keyboard` section:
+Saída esperada:
 
-```bash
-keyboard:
-                       Integrated Technology Express ITE Device(8291)
-  /dev/input/event0    AT Translated Set 2 keyboard
+```text
+Bus 001 Device 003: ID 048d:ce00 Integrated Technology Express, Inc. ITE Device(8291)
 ```
 
-### Known compatible devices
+> **Nota:** se você tiver **ITE Device(8291) Rev 0.02**, veja [Project StarBeat](https://github.com/kirainmoe/project-starbeat).
 
-ITE Device(8291) is integrated in widely-used Tongfang gaming laptop barebones:
+Modelos compatíveis conhecidos incluem Tongfang GK5CN5Z / GK5CN6Z / GK5CQ7Z / GK5CP0Z, Avell G1550 FOX / G1513 FOX-7 / A65 / A52, Schenker XMG Neo 15, PCSpecialist Recoil II/III, Eluktronics Mech 15 G2, Monster Tulpar T5, entre outros.
 
-- Tongfang GK5CN5Z / GK5CN6Z / GK5CQ7Z / GK5CP0Z (Barebone)
-- Avell G1550 FOX, G1513 FOX-7, A65, A52 (BR reseller)
-- Schenker XMG Neo 15 (DE reseller), Versions M18 & M19
-- PCSpecialist Recoil II & III (UK reseller)
-- Scan/3XS LG15 Vengeance Pro (UK reseller)
-- Overpowered 15 and 15+ (US reseller, sold via Walmart)
-- Monster Tulpar T5 (TR reseller)
-- MECHREVO Deep Sea Ghost Z2 (CN reseller)
-- Raionbook GS5 (IT reseller)
-- Illegear Onyx (MY reseller)
-- Hyperbook Pulsar Z15 (PL reseller)
-- SMART7 Kallisto GX15D (PL reseller)
-- Aftershock APEX 15 (SG reseller)
-- Origin-PC EON15-S (USA, Asia, and AU/NZ reseller)
-- Eluktronics Mech 15 G2 (US reseller)
-- HIDevolution EVOC 16GK5 (US reseller)
-- Obsidian GK5CP (PT reseller)
-- Vulcan JinGang GTX Standard
+## Instalação (Linux — recomendado)
 
-## Project status
-
-#### Working:
-
-- change color of mechanical rgb-keyboard
-- adjust brightness
-- disable RGB leds
-- set predefined styles
-
-#### To do:
-
-- implement a GUI interface in Pyqt/Pyside2
-- save/load profiles
-- set custom color in specific key
-- monitor, cpu/gpu load
-
-## Installation
-
-### The easy way, using `pip3`
-
-Install via pip using sudo or with root user:
+Para instalar (ou reinstalar após uma formatação):
 
 ```bash
-
-sudo pip3 install avell-unofficial-control-center
-
+git clone https://github.com/PauloJMF/avell-unofficial-control-center.git
+cd avell-unofficial-control-center
+./scripts/install.sh
 ```
 
-### The manual way, using `git`
+O instalador:
+1. Cria um ambiente isolado em `~/.local/share/aucc/venv` (reaproveitando `PyGObject`/`GTK4`/`Libadwaita` do sistema).
+2. Disponibiliza `aucc` e `aucc-gui` em `~/.local/bin/`.
+3. Instala o atalho no menu de aplicativos e o autostart minimizado na bandeja (`~/.config/autostart/`).
+4. Habilita `aucc-restore.service` no `systemd --user` para restaurar a iluminação a cada reinício.
+5. Verifica automaticamente se você já tem permissão USB (ex.: no Bazzite via `openrgb-udev-rules`, **nenhum `sudo` é necessário**).
 
-- Clone the repository (`git clone https://github.com/rodgomesc/avell-unofficial-control-center.git`), or update with `git pull` if cloned previously.
-- Build an installable package: `python3 setup.py build`
-- Install the package: `sudo python3 setup.py install`
-
-## Usage
-
-### Plain colors
-
-Colors available are: `red`, `green`, `blue`, `teal`, `pink`, `yellow`, `orange`, `white`, `olive`, `maroon`, `brown`, `gray`, `skyblue`, `navy`, `crimson`, `darkgreen`, `lightgreen`, `gold`, `violet`.<br>
-Brightness options are: `1`,`2`,`3` and `4`.<br>
-
-To set `green` color on all keys with max brightness:
+Se a sua distro ainda não conceder permissão ao dispositivo `048d:ce00`, execute uma única vez:
 
 ```bash
+aucc --install-udev
+```
+
+Para desinstalar:
+
+```bash
+./scripts/uninstall.sh
+```
+
+## Uso
+
+### Interface Gráfica + Bandeja do Sistema
+
+```bash
+aucc-gui              # Abre a janela de controle e mantém o ícone na bandeja
+aucc-gui --minimized  # Inicia direto na bandeja do sistema
+```
+
+### Linha de Comando (CLI)
+
+```bash
+# Cor única (nomeada ou hexadecimal #RRGGBB) com brilho 1..4
 aucc -c green -b 4
-```
+aucc -c "#00ff88" -b 4
 
-If no brightness parameter `-b` is provided, max brightness `4` is applied.
-
-### Alternating colors
-
-To set alternating row colors:
-
-```bash
+# Cores alternadas horizontais (-H) ou verticais (-V)
 aucc -H pink teal -b 4
-```
+aucc -V "#ff0055" "#00ccff" -b 3
 
-Use `-H` for horizontal rows of alternating colors.
-Use `-V` for vertical columns of alternating colors.
+# Efeitos pré-definidos com cor opcional (r, o, y, g, b, t, p) e velocidade (1..10)
+aucc -s rainbow -b 4 --speed 5
+aucc -s breathingb -b 3 --speed 6
+aucc -s rippler -b 4
 
-### Apply pre-defined styles
+# Ajustar apenas o brilho mantendo o modo atual
+aucc -b 2
 
-To set keyboard predefined custom styles:
-
-```bash
-aucc -s style
-```
-
-Styles available are `rainbow`, `marquee`, `wave`, `raindrop`, `aurora`, `random`, `reactive`, `breathing`, `ripple`, `reactiveripple`, `reactiveaurora`, `fireworks`.
-
-Additional single colors are available for the following styles: `raindrop`, `aurora`, `random`, `reactive`, `breathing`, `ripple`, `reactiveripple`, `reactiveaurora` and `fireworks`.
-The colors available are: Red (r), Orange (o), Yellow (y), Green (g), Blue (b), Teal (t), Purple (p).
-
-Append those styles with the start letter of the color you would like. For example: `rippler` = Ripple Red, `reactiveo` = Reactive Orange, `reactiveripplep` = Reactive Ripple Purple.
-
-### Disable all keyboard backlight
-
-To disable all keys:
-
-```bash
+# Desligar iluminação
 aucc -d
+
+# Salvar e aplicar perfis
+aucc -c "#ff6600" -b 3 --save-profile Noturno
+aucc --list-profiles
+aucc --profile Noturno
+
+# Ver status atual e restaurar último estado salvo
+aucc --status
+aucc --restore
 ```
 
-### Thanks to
+## Testes
 
-1. [Avell](https://avell.com.br/) - For this amazing Laptop
-2. [@kirainmoe](https://github.com/kirainmoe) - For help-me on bring macOs Support
-
-## Contributions
-
-Contributions of any kind are welcome. Please follow [pep-8](https://www.python.org/dev/peps/pep-0008/) coding style guides.
-
-## Donate :coffee: :hearts:
-
-This is a project I develop in my free time. If you use `avell-unofficial-control-center` or simply like the project and want to help please consider [donating a coffee](https://www.buymeacoffee.com/KCZRP52U7).
+```bash
+~/.local/share/aucc/venv/bin/python -m unittest discover -s aucc/tests -v
+```

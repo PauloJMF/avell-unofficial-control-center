@@ -1,0 +1,10 @@
+[Unit]
+Description=Restore Avell RGB Keyboard Backlight Settings
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/aucc --restore
+
+[Install]
+WantedBy=default.target

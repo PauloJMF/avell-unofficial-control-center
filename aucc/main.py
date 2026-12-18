@@ -111,7 +111,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--no-save",
         action="store_true",
-        help="Aplica sem sobrescrever o estado salvo em disco/chip.",
+        help="Aplica sem sobrescrever o estado salvo em disco.",
+    )
+    parser.add_argument(
+        "--save-to-chip",
+        action="store_true",
+        help="Também grava o estado na memória flash do chip ITE 8291 (desativado por padrão).",
     )
     parser.add_argument(
         "--status",
@@ -196,7 +201,7 @@ def main(
         return 0
 
     persist = not parsed.no_save
-    save_to_chip = not parsed.no_save
+    save_to_chip = bool(parsed.save_to_chip) and not parsed.no_save
 
     try:
         if parsed.restore:
@@ -206,7 +211,9 @@ def main(
             return 0
 
         if parsed.profile:
-            state = svc.apply_profile(parsed.profile, persist=persist)
+            state = svc.apply_profile(
+                parsed.profile, persist=persist, save_to_chip=save_to_chip
+            )
             if parsed.save_profile:
                 svc.save_profile(parsed.save_profile, state)
             return 0

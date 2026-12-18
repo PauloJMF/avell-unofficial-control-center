@@ -242,7 +242,7 @@ class AUCCService:
         self,
         state: KeyboardState,
         persist: bool = True,
-        save_to_chip: bool = True,
+        save_to_chip: bool = False,
     ) -> KeyboardState:
         with self._lock:
             with self._controller_factory() as ctrl:
@@ -258,7 +258,7 @@ class AUCCService:
         cfg = self.config_manager.load()
         if not self.config_manager.exists():
             return None
-        return self.apply_state(cfg.current_state, persist=False, save_to_chip=True)
+        return self.apply_state(cfg.current_state, persist=False, save_to_chip=False)
 
     def toggle_power(self) -> KeyboardState:
         current = self.get_state()
@@ -312,12 +312,19 @@ class AUCCService:
             self.config_manager.save(cfg)
             return cfg
 
-    def apply_profile(self, name: str, persist: bool = True) -> KeyboardState:
+    def apply_profile(
+        self,
+        name: str,
+        persist: bool = True,
+        save_to_chip: bool = False,
+    ) -> KeyboardState:
         cfg = self.config_manager.load()
         target = next((p for p in cfg.profiles if p.name.lower() == name.strip().lower()), None)
         if target is None:
             raise KeyError(f"Perfil não encontrado: {name!r}")
-        return self.apply_state(target.state.copy(), persist=persist)
+        return self.apply_state(
+            target.state.copy(), persist=persist, save_to_chip=save_to_chip
+        )
 
     def set_restore_on_resume(self, enabled: bool) -> AppConfig:
         with self._lock:

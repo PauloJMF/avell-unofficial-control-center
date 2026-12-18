@@ -189,7 +189,7 @@ class ControlCenter(DeviceHandler):
         style: str,
         brightness: int = 3,
         speed: int = 5,
-        save_changes: bool = True,
+        save_changes: bool = False,
     ) -> None:
         save_flag = 0x01 if save_changes else 0x00
         self.ctrl_write(*get_light_style_code(style, brightness, speed=speed, save_changes=save_flag))
@@ -197,7 +197,7 @@ class ControlCenter(DeviceHandler):
     def adjust_brightness(
         self,
         brightness: Optional[int] = None,
-        save_changes: bool = True,
+        save_changes: bool = False,
     ) -> None:
         if brightness is not None:
             if brightness not in brightness_map:
@@ -210,14 +210,15 @@ class ControlCenter(DeviceHandler):
         else:
             self.adjust_brightness(4, save_changes=save_changes)
 
-    def color_scheme_setup(self, save_changes: int = 0x01) -> None:
+    def color_scheme_setup(self, save_changes: int = 0x00) -> None:
         """Prepare controller to receive custom RGB color matrix.
 
-        save_changes: 0x00 for temporary, 0x01 to write changes on chip across reboot.
+        save_changes: 0x00 for RAM/volatile (default, avoids flash wear),
+        0x01 to write changes on chip flash across reboot.
         """
         self.ctrl_write(0x12, 0x00, 0x00, 0x08, save_changes, 0x00, 0x00, 0x00)
 
-    def mono_color_setup(self, color_scheme: ColorSpec, save_changes: bool = True) -> None:
+    def mono_color_setup(self, color_scheme: ColorSpec, save_changes: bool = False) -> None:
         if self.brightness is None:
             self.adjust_brightness(4, save_changes=save_changes)
         self.color_scheme_setup(save_changes=0x01 if save_changes else 0x00)
@@ -228,7 +229,7 @@ class ControlCenter(DeviceHandler):
         self,
         color_scheme_a: ColorSpec,
         color_scheme_b: ColorSpec,
-        save_changes: bool = True,
+        save_changes: bool = False,
     ) -> None:
         if self.brightness is None:
             self.adjust_brightness(4, save_changes=save_changes)
@@ -240,7 +241,7 @@ class ControlCenter(DeviceHandler):
         self,
         color_scheme_a: ColorSpec,
         color_scheme_b: ColorSpec,
-        save_changes: bool = True,
+        save_changes: bool = False,
     ) -> None:
         if self.brightness is None:
             self.adjust_brightness(4, save_changes=save_changes)
@@ -248,7 +249,7 @@ class ControlCenter(DeviceHandler):
         color_vector = get_v_alt_color_vector(color_scheme_a, color_scheme_b)
         self.bulk_write(times=8, payload=color_vector)
 
-    def apply_state(self, state: "KeyboardState", save_changes: bool = True) -> None:
+    def apply_state(self, state: "KeyboardState", save_changes: bool = False) -> None:
         """Apply a complete KeyboardState object to the keyboard controller."""
         if state.mode == "off":
             self.disable_keyboard()

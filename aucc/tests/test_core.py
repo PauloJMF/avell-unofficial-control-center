@@ -31,7 +31,7 @@ class FakeController:
         self.applied: list[tuple[KeyboardState, bool]] = []
         self.closed = False
 
-    def apply_state(self, state: KeyboardState, save_changes: bool = True) -> None:
+    def apply_state(self, state: KeyboardState, save_changes: bool = False) -> None:
         self.applied.append((state.copy(), save_changes))
 
     def close(self) -> None:
@@ -118,11 +118,34 @@ class TestDeviceHandler(unittest.TestCase):
         mock_dispose.assert_called_once_with(fake_dev)
         fake_dev.attach_kernel_driver.assert_called_once_with(1)
 
-        # Verify ctrl_transfer sent brightness with save_changes=0x01 and color scheme with save_changes=0x01
+        # Verify ctrl_transfer defaults to volatile/RAM writes (save_changes=0x00) to avoid chip flash wear
+        ctrl_calls = [call.args[4] for call in fake_dev.ctrl_transfer.call_args_list]
+        self.assertIn((0x08, 0x02, 0x33, 0x00, 0x24, 0x00, 0x00, 0x00), ctrl_calls)
+        self.assertIn((0x12, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00), ctrl_calls)
+        self.assertEqual(fake_dev.write.call_count, 8)
+
+    @patch("aucc.core.handler.usb.util.dispose_resources")
+    @patch("aucc.core.handler.usb.util.release_interface")
+    @patch("aucc.core.handler.usb.util.claim_interface")
+    @patch("aucc.core.handler.usb.util.find_descriptor")
+    @patch("aucc.core.handler.usb.core.find")
+    def test_explicit_save_changes_writes_chip_flag(
+        self, mock_find, mock_desc, _mock_claim, _mock_release, _mock_dispose
+    ):
+        fake_dev = MagicMock()
+        fake_dev.is_kernel_driver_active.return_value = False
+        mock_find.return_value = fake_dev
+        mock_desc.return_value = MagicMock()
+
+        with ControlCenter(0x048D, 0xCE00) as ctrl:
+            ctrl.apply_state(
+                KeyboardState(mode="mono", color="#00ff88", brightness=3),
+                save_changes=True,
+            )
+
         ctrl_calls = [call.args[4] for call in fake_dev.ctrl_transfer.call_args_list]
         self.assertIn((0x08, 0x02, 0x33, 0x00, 0x24, 0x00, 0x00, 0x01), ctrl_calls)
         self.assertIn((0x12, 0x00, 0x00, 0x08, 0x01, 0x00, 0x00, 0x00), ctrl_calls)
-        self.assertEqual(fake_dev.write.call_count, 8)
 
 
 class TestConfigAndCLI(unittest.TestCase):
@@ -179,6 +202,7 @@ class TestConfigAndCLI(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertEqual(self.service.get_state().color, "#112233")
         self.assertEqual(self.service.get_state().brightness, 2)
+        self.assertFalse(self.created_controllers[-1].applied[-1][1])
 
         rc = cli_main(["-s", "breathingb", "--speed", "4", "-b", "3"], service=self.service)
         self.assertEqual(rc, 0)
@@ -187,16 +211,19 @@ class TestConfigAndCLI(unittest.TestCase):
         self.assertEqual(st.style, "breathing")
         self.assertEqual(st.style_color, "b")
         self.assertEqual(st.speed, 4)
+        self.assertFalse(self.created_controllers[-1].applied[-1][1])
 
-        rc = cli_main(["--profile", "Noite"], service=self.service)
+        rc = cli_main(["--profile", "Noite", "--save-to-chip"], service=self.service)
         self.assertEqual(rc, 0)
         self.assertEqual(self.service.get_state().color, "#112233")
+        self.assertTrue(self.created_controllers[-1].applied[-1][1])
 
         before_count = len(self.created_controllers)
         rc = cli_main(["--restore"], service=self.service)
         self.assertEqual(rc, 0)
         self.assertEqual(len(self.created_controllers), before_count + 1)
         self.assertTrue(self.created_controllers[-1].closed)
+        self.assertFalse(self.created_controllers[-1].applied[-1][1])
 
     def test_style_parsing_and_descriptions(self):
         self.assertEqual(parse_style_string("rippler"), ("ripple", "r"))

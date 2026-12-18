@@ -13,10 +13,10 @@ Driver em espaço de usuário, CLI e interface gráfica Linux (GTK4/Libadwaita +
 - **Cores RGB personalizadas (`#RRGGBB`)** via seletor de cor e CLI, além das 20 cores nomeadas.
 - **Modos suportados**: Cor Única, Alternada Horizontal (`-H`), Alternada Vertical (`-V`), 12 Efeitos pré-definidos (com cor e velocidade) e Desligar.
 - **Perfis salvos** para alternar configurações com 1 clique ou via CLI (`--profile`).
-- **Persistência tripla**:
-  1. Flag de gravação no controlador (`save_changes=0x01`).
-  2. Estado persistido em `~/.config/aucc/config.json` e restaurado no login via `systemd --user` (`aucc-restore.service`).
-  3. Restauração automática ao acordar da suspensão/hibernação via `org.freedesktop.login1` (`PrepareForSleep`).
+- **Persistência segura (sem desgaste de flash do controlador)**:
+  1. Estado persistido em `~/.config/aucc/config.json` e restaurado no login via `systemd --user` (`aucc-restore.service`).
+  2. Restauração automática ao acordar da suspensão/hibernação via `org.freedesktop.login1` (`PrepareForSleep`).
+  3. Gravação na flash/EEPROM do chip (`save_changes=0x01`) desativada por padrão (`0x00`), disponível de forma opcional via CLI com `--save-to-chip`.
 - **Compatível com distros imutáveis** (Bazzite, Fedora Kinoite / Silverblue) e tradicionais (Fedora, Ubuntu, Arch etc.).
 
 ## Compatibilidade
